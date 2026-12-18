@@ -8,7 +8,11 @@ set -o errexit
 set -o nounset
 
 if [ -n "${MOCK_FILE_OUTPUT:-}" ]; then
-  printf '%s: %s\n' "$1" "$MOCK_FILE_OUTPUT"
+  if [ "$1" = "-b" ]; then
+    printf '%s\n' "$MOCK_FILE_OUTPUT"
+  else
+    printf '%s: %s\n' "$1" "$MOCK_FILE_OUTPUT"
+  fi
   exit 0
 fi
 

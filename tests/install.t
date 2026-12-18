@@ -22,6 +22,7 @@ run_install() {
     MOCK_BASH_ALIAS_OUTPUT="${MOCK_BASH_ALIAS_OUTPUT:-}" \
     REAL_CURL="$real_curl" \
     REAL_WGET="$real_wget" \
+    REAL_UNAME="$(command -v uname)" \
     PATH="$mock_path:$GOPATH/bin:/bin:/usr/bin" \
     SHELL="$1" \
     sh "$install_bin" -y ${2:-}

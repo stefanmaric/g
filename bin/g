@@ -399,8 +399,8 @@ verify_sha256() {
 normalize_arch() {
   case "$(echo "$1" | tr '[:upper:]' '[:lower:]')" in
     *i686* | *i386*) echo "386" ;;
-    *x86_64* | *x86-64*) echo "amd64" ;;
-    *armv6l* | *armv7l*) echo "armv6l" ;;
+    *x86_64* | *x86-64* | *amd64*) echo "amd64" ;;
+    *armv6* | *armv7*) echo "armv6l" ;;
     *arm64* | *aarch64* | *armv8*) echo "arm64" ;;
     *ppc64*) echo "ppc64le" ;;
     *s390*) echo "s390x" ;;
@@ -415,7 +415,7 @@ binary_matches_arch() {
     return 1
   fi
 
-  file_description=$(file "$target_binary" 2> /dev/null)
+  file_description=$(file -b "$target_binary" 2> /dev/null)
   installed_arch=$(normalize_arch "$file_description")
 
   if [ "$installed_arch" = "$requested_arch" ]; then
@@ -751,6 +751,11 @@ get_target() {
     # See: https://unix.stackexchange.com/questions/518318/what-does-i386-mean-on-macos-mojave
     # See: https://bug-coreutils.gnu.narkive.com/GMke0VIF/uname-problem-on-mac-os-x
     arch="$(normalize_arch "$(uname -m)")"
+
+    # FreeBSD's uname -m prints just "arm" on 32-bit ARM; uname -p has the variant.
+    if [ -z "$arch" ]; then
+      arch="$(normalize_arch "$(uname -p 2> /dev/null)")"
+    fi
   fi
 
   if [ -z "$os" ]; then

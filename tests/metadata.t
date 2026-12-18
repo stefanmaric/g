@@ -18,9 +18,12 @@ run_with_fixture_metadata() {
     MOCK_ARCHIVE="$MOCK_ARCHIVE" \
     MOCK_ARCHIVE_SHA256="${MOCK_ARCHIVE_SHA256:-}" \
     MOCK_FILE_OUTPUT="${MOCK_FILE_OUTPUT:-}" \
+    MOCK_UNAME_M="${MOCK_UNAME_M:-}" \
+    MOCK_UNAME_P="${MOCK_UNAME_P:-}" \
     MOCK_URL_LOG="${MOCK_URL_LOG:-}" \
     REAL_CURL="$(command -v curl)" \
     REAL_FILE="$(command -v file)" \
+    REAL_UNAME="$(command -v uname)" \
     REAL_WGET="$(command -v wget)" \
     PATH="$mock_path:$GOPATH/bin:$PATH" \
     SHELL=/bin/bash \
@@ -105,6 +108,20 @@ test_expect_success 'download selects archive by version, os, arch, and kind' '
   grep "https://dl.google.com/go/go1.22.2.linux-amd64.tar.gz" default-url.log &&
   unset MOCK_URL_LOG &&
   test -x "$GOROOT/.versions/1.22.2/bin/go"
+'
+
+test_expect_success 'download maps uname -m amd64 to amd64' '
+  rm -rf "$GOROOT/.versions/1.22.2" &&
+  output=$(MOCK_UNAME_M=amd64 run_with_fixture_metadata "$g_bin download 1.22.2 --os linux") &&
+  echo "$output" >actual &&
+  grep "https://dl.google.com/go/go1.22.2.linux-amd64.tar.gz" actual
+'
+
+test_expect_success 'download falls back to uname -p for arch' '
+  if MOCK_UNAME_M=arm MOCK_UNAME_P=armv7 run_with_fixture_metadata "$g_bin download 1.22.2 --os linux" >actual 2>&1; then
+    false
+  fi &&
+  grep "no Go archive found for version 1.22.2 on linux/armv6l" actual
 '
 
 test_expect_success 'fetch alias downloads archive' '
