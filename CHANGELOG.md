@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Detect the architecture on FreeBSD: map `amd64`, and fall back to `uname -p` when `uname -m` is not recognized (32-bit ARM).
 
 ## 1.0.0 - 2026-05-26
 
